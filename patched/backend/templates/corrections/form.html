@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><div><h1>Yangi tuzatish so‘rovi</h1><p>Approved yozuvlar uchun miqdor/summa farqi Phase 8 correction ledger orqali yuradi.</p></div><a class="btn" href="{% url 'corrections:list' %}">Orqaga</a></div>
+<div class="panel">
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <div class="alert warn">JSON maydonlarida sonlarni qo‘shtirnoq ichida yozing: <code>{"quantity":"12000"}</code>.</div>
+    <button class="btn success" type="submit">So‘rov yaratish</button>
+  </form>
+</div>
+{% endblock %}

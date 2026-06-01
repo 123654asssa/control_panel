@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="cp-monitor-wrap">
+  <div class="cp-page-head">
+    <div>
+      <p class="cp-kicker">Control Panel</p>
+      <h1>Monitoring va xatoliklar markazi</h1>
+      <p>Web, bot, database, disk joyi, backup timer va service holatlarini bitta joyda nazorat qiladi.</p>
+    </div>
+    {% if can_manage %}
+    <form method="post" action="{% url 'monitoring_run_check' %}">
+      {% csrf_token %}
+      <button class="cp-primary-btn" type="submit">Health check ishga tushirish</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="cp-monitor-grid">
+    <div class="cp-monitor-card status-{{ latest_run.status|default:'unknown' }}">
+      <span>Oxirgi health check</span>
+      <strong>{{ latest_run.status|default:'Hali yo‘q'|upper }}</strong>
+      {% if latest_run %}<small>{{ latest_run.finished_at|date:'d.m.Y H:i' }} · {{ latest_run.duration_ms }} ms</small>{% endif %}
+    </div>
+    <div class="cp-monitor-card">
+      <span>Ochiq xatoliklar</span>
+      <strong>{{ recent_errors|length }}</strong>
+      <small>So‘nggi ochiq holatlar</small>
+    </div>
+    <div class="cp-monitor-card {% if latest_metric.disk_used_percent >= 95 %}status-critical{% elif latest_metric.disk_used_percent >= 85 %}status-warning{% endif %}">
+      <span>Disk ishlatilishi</span>
+      <strong>{{ latest_metric.disk_used_percent|default:'0' }}%</strong>
+      <small>{{ latest_metric.disk_free_mb|default:'0' }} MB bo‘sh</small>
+    </div>
+  </div>
+
+  <div class="cp-panel">
+    <div class="cp-panel-head">
+      <h2>Service holatlari</h2>
+      <a href="{% url 'monitoring_metrics' %}">Metric tarix</a>
+    </div>
+    <div class="cp-table-wrap">
+      <table class="cp-table">
+        <thead><tr><th>Service</th><th>Status</th><th>Xabar</th><th>Tekshirildi</th></tr></thead>
+        <tbody>
+        {% for service in services %}
+          <tr>
+            <td>{{ service.display_name|default:service.name }}</td>
+            <td><span class="cp-status status-{{ service.status }}">{{ service.status }}</span></td>
+            <td>{{ service.message }}</td>
+            <td>{{ service.checked_at|date:'d.m.Y H:i' }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">Hali service statuslari yo‘q.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cp-panel">
+    <div class="cp-panel-head">
+      <h2>So‘nggi ochiq xatoliklar</h2>
+      <a href="{% url 'monitoring_errors' %}">Hammasini ko‘rish</a>
+    </div>
+    <div class="cp-table-wrap">
+      <table class="cp-table">
+        <thead><tr><th>Daraja</th><th>Manba</th><th>Xatolik</th><th>Soni</th><th>Oxirgi vaqt</th></tr></thead>
+        <tbody>
+        {% for event in recent_errors %}
+          <tr>
+            <td><span class="cp-status status-{{ event.severity }}">{{ event.severity }}</span></td>
+            <td>{{ event.source }}</td>
+            <td><a href="{% url 'monitoring_error_detail' event.pk %}">{{ event.title }}</a><br><small>{{ event.path }}</small></td>
+            <td>{{ event.count }}</td>
+            <td>{{ event.last_seen_at|date:'d.m.Y H:i' }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">Ochiq xatolik yo‘q.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

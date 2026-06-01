@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head">
+  <div>
+    <h1>{{ employee.full_name }}</h1>
+    <p>{{ employee.position|default:'Lavozim kiritilmagan' }} · {{ employee.role.name_uz|default:'Rol tanlanmagan' }}</p>
+  </div>
+  <div class="cp-actions">
+    <a class="cp-btn" href="{% url 'employee_update' employee.id %}">Tahrirlash</a>
+    <a class="cp-btn cp-btn-primary" href="{% url 'employee_telegram_upsert' employee.id %}">Telegram ID</a>
+  </div>
+</div>
+
+<div class="cp-grid cp-grid-2">
+  <div class="cp-card">
+    <h3>Xodim kartasi</h3>
+    <dl class="cp-dl">
+      <dt>Telefon</dt><dd>{{ employee.phone|default:'—' }}</dd>
+      <dt>Til</dt><dd>{{ employee.language }}</dd>
+      <dt>Status</dt><dd>{{ employee.status }}</dd>
+      <dt>Bot</dt><dd>{% if employee.can_use_bot %}Ruxsat bor{% else %}Yopiq{% endif %}</dd>
+      <dt>Web</dt><dd>{% if employee.can_use_web %}Ruxsat bor{% else %}Yo‘q{% endif %}</dd>
+    </dl>
+  </div>
+  <div class="cp-card">
+    <h3>Telegram ruxsat</h3>
+    {% if telegram %}
+      <dl class="cp-dl">
+        <dt>Telegram ID</dt><dd><strong>{{ telegram.telegram_id }}</strong></dd>
+        <dt>Username</dt><dd>{{ telegram.username|default:'—' }}</dd>
+        <dt>Ruxsat</dt><dd>{% if telegram.is_allowed %}<span class="cp-badge cp-badge-ok">Faol</span>{% else %}<span class="cp-badge cp-badge-danger">Yopiq</span>{% endif %}</dd>
+        <dt>Oxirgi faollik</dt><dd>{{ telegram.last_seen_at|default:'—' }}</dd>
+      </dl>
+    {% else %}
+      <p class="cp-muted">Bu xodimga Telegram ID hali biriktirilmagan.</p>
+      <a class="cp-btn cp-btn-primary" href="{% url 'employee_telegram_upsert' employee.id %}">ID biriktirish</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="cp-card">
+  <h3>Botda ko‘rinadigan buttonlar</h3>
+  {% if buttons %}
+    <div class="cp-chip-wrap">
+      {% for b in buttons %}
+        <span class="cp-chip">{{ b.title_uz }} <small>{{ b.code }}</small></span>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="cp-muted">Rolga buttonlar biriktirilmagan. <code>python manage.py seed_phase2</code> ni ishga tushiring yoki admin paneldan sozlang.</p>
+  {% endif %}
+</div>
+{% endblock %}

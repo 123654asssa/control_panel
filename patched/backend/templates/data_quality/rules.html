@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dq-wrap"><div class="dq-head"><div><h1>Data Quality qoidalari</h1><p>Smart validation qoidalari va thresholdlar.</p></div><a href="{% url 'data_quality_home' %}">Ortga</a></div>
+<div class="dq-panel"><table class="dq-table"><thead><tr><th>Qoida</th><th>Turi</th><th>Daraja</th><th>Threshold</th><th>Aktiv</th></tr></thead><tbody>
+{% for rule in rules %}<tr><td>{{ rule.name }}</td><td>{{ rule.rule_type }}</td><td>{{ rule.severity }}</td><td>{{ rule.threshold }}</td><td>{{ rule.is_active|yesno:'Ha,Yo‘q' }}</td></tr>{% empty %}<tr><td colspan="5">Qoidalar yo‘q.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

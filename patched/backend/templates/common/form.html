@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head"><div><h1>{{ title }}</h1><p>Ma’lumotlarni diqqat bilan kiriting. Tasdiqlangan yozuvlar keyin oddiy o‘zgarmaydi.</p></div></div>
+<form method="post" class="cp-form-card">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="cp-actions"><button class="cp-btn cp-btn-primary" type="submit">Saqlash</button><a class="cp-btn" href="javascript:history.back()">Orqaga</a></div>
+</form>
+{% endblock %}

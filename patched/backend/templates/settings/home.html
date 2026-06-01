@@ -1,0 +1,2 @@
+{% extends 'base.html' %}
+{% block content %}<div class="page-title"><h1>Sozlamalar</h1><p>Katta summa qoidasi va tizim parametrlar.</p></div><div class="cp-panel"><h2>Katta summa qoidasi</h2>{% if rule %}<p>USD: {{ rule.usd_limit }} / UZS: {{ rule.uzs_limit }}</p>{% else %}<p>Default: 25 000 USD yoki 250 000 000 so‘m.</p>{% endif %}</div>{% endblock %}

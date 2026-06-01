@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-title">
+  <h1>Backup nazorati</h1>
+  <p>Database har kuni yengil backup bo‘ladi. To‘liq backupni haftada bir marta qo‘lda olib, serverdan tashqariga saqlash tavsiya qilinadi.</p>
+</div>
+
+<div class="backup-grid">
+  <div class="backup-card">
+    <b>Disk holati</b>
+    <strong>{{ health.disk.free_percent }}% bo‘sh</strong>
+    <small>Bo‘sh joy: {{ health.disk.free|filesizeformat }} / Jami: {{ health.disk.total|filesizeformat }}</small>
+    {% if health.disk.warning %}<span class="danger-pill">Disk joyi kamaygan</span>{% else %}<span class="ok-pill">Joy yetarli</span>{% endif %}
+  </div>
+  <div class="backup-card">
+    <b>Oxirgi DB backup</b>
+    <strong>{% if health.last_db %}{{ health.last_db.created_at|date:'d.m.Y H:i' }}{% else %}Yo‘q{% endif %}</strong>
+    <small>{% if health.last_db %}{{ health.last_db.file_name }} · {{ health.last_db.file_size|filesizeformat }}{% else %}Avtomatik daily backup ishga tushirilmagan{% endif %}</small>
+  </div>
+  <div class="backup-card">
+    <b>Oxirgi to‘liq backup</b>
+    <strong>{% if health.last_full %}{{ health.last_full.created_at|date:'d.m.Y H:i' }}{% else %}Yo‘q{% endif %}</strong>
+    <small>{% if health.full_age_days != None %}{{ health.full_age_days }} kun oldin{% else %}Haftalik qo‘lda backup hali olinmagan{% endif %}</small>
+  </div>
+</div>
+
+{% if health.alerts %}
+<div class="backup-alerts">
+  {% for alert in health.alerts %}<div>⚠️ {{ alert }}</div>{% endfor %}
+</div>
+{% endif %}
+
+<div class="cp-panel backup-actions">
+  <h2>Qo‘lda backup olish</h2>
+  <form method="post" action="{% url 'backup_manual_database' %}">{% csrf_token %}<button class="btn">Database backup olish</button></form>
+  <form method="post" action="{% url 'backup_manual_full' %}">{% csrf_token %}<button class="btn btn-gold">To‘liq backup tayyorlash</button></form>
+  <form method="post" action="{% url 'backup_cleanup' %}">{% csrf_token %}<button class="btn btn-muted">Eski backuplarni retention bo‘yicha tozalash</button></form>
+  <p class="hint">To‘liq backup katta bo‘lishi mumkin. Tayyor bo‘lgach “Yuklab olish” tugmasi chiqadi. Yuklab olgandan keyin serverdan tashqarida saqlang.</p>
+</div>
+
+<div class="cp-panel">
+  <h2>Backup loglari</h2>
+  <table class="cp-table">
+    <tr><th>Vaqt</th><th>Turi</th><th>Status</th><th>Fayl</th><th>Hajm</th><th>Checksum</th><th>Amal</th></tr>
+    {% for b in logs %}
+    <tr>
+      <td>{{ b.created_at|date:'d.m.Y H:i' }}</td>
+      <td>{{ b.backup_type }}</td>
+      <td><span class="status-pill status-{{ b.status }}">{{ b.status }}</span></td>
+      <td>{{ b.file_name|default:'-' }}</td>
+      <td>{{ b.file_size|filesizeformat }}</td>
+      <td><code>{{ b.checksum_sha256|slice:':12' }}</code></td>
+      <td class="backup-row-actions">
+        {% if b.status == 'success' and b.exists_on_disk %}
+          <a class="mini-link" href="{% url 'backup_download' b.id %}">Yuklab olish</a>
+          <form method="post" action="{% url 'backup_delete_file' b.id %}" onsubmit="return confirm('Fayl o‘chirilsinmi? Log tarixi qoladi.');">{% csrf_token %}<button>Faylni o‘chirish</button></form>
+        {% elif b.error_message %}
+          <span title="{{ b.error_message }}">Xato tafsiloti</span>
+        {% else %}-{% endif %}
+      </td>
+    </tr>
+    {% empty %}<tr><td colspan="7">Backup log yo‘q.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

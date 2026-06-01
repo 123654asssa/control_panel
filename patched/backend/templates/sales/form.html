@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}
+<div class="cp-page-head"><div><h1>Savdo kiritish</h1><p>Ombor qoldig‘i va qarz/pul hisobiga faqat tasdiqdan keyin ta’sir qiladi.</p></div></div>
+<form method="post" class="cp-card cp-form">{% csrf_token %}{{ form.as_p }}<button class="cp-btn cp-btn-primary">Saqlash</button></form>
+{% endblock %}

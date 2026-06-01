@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Kirish · Control Panel{% endblock %}
+
+{% block content %}
+<div class="cp-login-shell">
+  {# Left: branding panel #}
+  <div class="cp-login-panel">
+    <div class="cp-login-brand">
+      <div class="cp-login-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </div>
+      <div>
+        <span class="cp-login-brand-name">Control Panel</span>
+        <span class="cp-login-brand-sub">Factory ERP · Production</span>
+      </div>
+    </div>
+    <h1 class="cp-login-headline">Ishlab chiqarish uchun ichki boshqaruv paneli</h1>
+    <p class="cp-login-desc">Xomashyo, ombor, savdo, moliya, nasiya va xodimlar ma'suliyati — bitta xavfsiz tizimda.</p>
+    <div class="cp-login-features">
+      <div class="cp-login-feat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <div><strong>24/7</strong><span>Monitoring</span></div>
+      </div>
+      <div class="cp-login-feat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <div><strong>Audit</strong><span>Har bir amal</span></div>
+      </div>
+      <div class="cp-login-feat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div><strong>2FA</strong><span>Xavfsiz kirish</span></div>
+      </div>
+      <div class="cp-login-feat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <div><strong>Telegram</strong><span>Bot integratsiya</span></div>
+      </div>
+    </div>
+  </div>
+
+  {# Right: login card #}
+  <div class="cp-login-card-wrap">
+    <div class="cp-login-card">
+      <div class="cp-login-card-header">
+        <span class="cp-eyebrow">Secure access</span>
+        <h2>Tizimga kirish</h2>
+        <p>Ruxsatli foydalanuvchilar uchun</p>
+      </div>
+
+      {% if request.GET.timeout %}
+        <div class="cp-alert cp-alert-warning" role="alert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Sessiya muddati tugadi. Qayta kiring.
+        </div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="cp-alert cp-alert-error" role="alert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" class="cp-login-form" novalidate>
+        {% csrf_token %}
+        <div class="cp-field">
+          <label for="id_username" class="cp-label">
+            Foydalanuvchi nomi
+            <span class="cp-required" aria-label="majburiy">*</span>
+          </label>
+          <div class="cp-input-wrap">
+            <svg class="cp-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            {{ form.username }}
+          </div>
+          {% if form.username.errors %}
+            <span class="cp-field-error">{{ form.username.errors.0 }}</span>
+          {% endif %}
+        </div>
+
+        <div class="cp-field">
+          <label for="id_password" class="cp-label">
+            Parol
+            <span class="cp-required" aria-label="majburiy">*</span>
+          </label>
+          <div class="cp-input-wrap">
+            <svg class="cp-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            {{ form.password }}
+          </div>
+          {% if form.password.errors %}
+            <span class="cp-field-error">{{ form.password.errors.0 }}</span>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="cp-login-submit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          Tizimga kirish
+        </button>
+      </form>
+
+      <p class="cp-login-note">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Barcha kirish urinishlari xavfsizlik logi va audit logga yoziladi.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}
+<div class="cp-page-head"><div><h1>Pul operatsiyasi</h1><p>Kiritilgan pul operatsiyasi avval pending bo‘ladi. Tasdiqdan keyin yakuniy hisobga o‘tadi.</p></div></div>
+<form method="post" class="cp-card cp-form">{% csrf_token %}{{ form.as_p }}<button class="cp-btn cp-btn-primary">Saqlash</button></form>
+{% endblock %}

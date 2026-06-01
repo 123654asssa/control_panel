@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head"><div><h1>Telegram ID</h1><p>{{ employee.full_name }} uchun bot ruxsatini sozlash.</p></div></div>
+<div class="cp-card cp-form-card">
+  <div class="cp-alert cp-alert-info">Telegram ID noto‘g‘ri kiritilsa, boshqa odam botga kirishi mumkin. IDni aniq tekshirib kiriting.</div>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="cp-actions"><a class="cp-btn" href="{% url 'employee_detail' employee.id %}">Bekor qilish</a><button class="cp-btn cp-btn-primary" type="submit">Saqlash</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head"><div><h1>Mahsulot katalogi</h1><p>Master katalog: xodimlar erkin nom ochmaydi, mahsulotlar shu ro‘yxatdan tanlanadi.</p></div><div><a class="cp-btn cp-btn-primary" href="{% url 'catalog_product_create' %}">+ Mahsulot</a> <a class="cp-btn" href="{% url 'catalog_alias_create' %}">+ Alias</a></div></div>
+<form class="cp-filter"><input name="q" value="{{ q }}" placeholder="Mahsulot qidirish"><button>Qidirish</button></form>
+<div class="cp-table-wrap"><table class="cp-table"><thead><tr><th>Nomi</th><th>Ruscha</th><th>Turi</th><th>Asosiy birlik</th><th>Min qoldiq</th><th>Status</th></tr></thead><tbody>{% for p in products %}<tr><td><strong>{{ p.name_uz }}</strong><br><small>{{ p.normalized_name }}</small></td><td>{{ p.name_ru|default:'—' }}</td><td>{{ p.get_type_display }}</td><td>{{ p.default_unit }}</td><td>{{ p.min_stock_quantity }}</td><td><span class="cp-badge">{{ p.status }}</span></td></tr>{% empty %}<tr><td colspan="6">Mahsulot yo‘q.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

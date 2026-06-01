@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-monitor-wrap">
+  <div class="cp-page-head">
+    <div>
+      <p class="cp-kicker">Monitoring</p>
+      <h1>Metric tarix</h1>
+      <p>Disk, backup, media va log papkalari hajmi.</p>
+    </div>
+  </div>
+  <div class="cp-panel">
+    <div class="cp-table-wrap">
+      <table class="cp-table">
+        <thead><tr><th>Vaqt</th><th>Disk %</th><th>Bo‘sh MB</th><th>Backup MB</th><th>Media MB</th><th>Logs MB</th></tr></thead>
+        <tbody>
+        {% for item in snapshots %}
+          <tr><td>{{ item.created_at|date:'d.m.Y H:i' }}</td><td>{{ item.disk_used_percent }}%</td><td>{{ item.disk_free_mb }}</td><td>{{ item.backup_dir_mb }}</td><td>{{ item.media_dir_mb }}</td><td>{{ item.logs_dir_mb }}</td></tr>
+        {% empty %}
+          <tr><td colspan="6">Metric hali yo‘q.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

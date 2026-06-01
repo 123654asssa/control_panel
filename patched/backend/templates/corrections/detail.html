@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ correction.request_number }}</h1>
+    <p>{{ correction.get_target_entity_type_display }} #{{ correction.target_entity_id }}</p>
+  </div>
+  <a class="btn" href="{% url 'corrections:list' %}">Orqaga</a>
+</div>
+
+<div class="grid two">
+  <div class="panel">
+    <h2>So‘rov</h2>
+    <p><b>Status:</b> <span class="badge {{ correction.status }}">{{ correction.get_status_display }}</span></p>
+    <p><b>Sabab:</b> {{ correction.reason }}</p>
+    {% if correction.requires_domain_adjustment %}
+      <p class="alert danger">Bu approved yozuv. Eski hujjat o‘zgarmaydi; farq stock/pul/qarz correction ledger orqali qo‘llanadi.</p>
+    {% endif %}
+    {% if correction.decision_comment %}<p><b>Qaror izohi:</b> {{ correction.decision_comment|linebreaksbr }}</p>{% endif %}
+    <h3>Yangi qiymat</h3>
+    <pre class="jsonbox">{{ correction.new_data|pprint }}</pre>
+  </div>
+  <div class="panel">
+    <h2>Eski/current snapshot</h2>
+    <h3>Old data</h3><pre class="jsonbox">{{ correction.old_data|pprint }}</pre>
+    <h3>Current</h3><pre class="jsonbox">{{ current_snapshot|pprint }}</pre>
+  </div>
+</div>
+
+{% if ledgers %}
+<div class="panel">
+  <h2>Phase 8 correction ledger izlari</h2>
+  <div class="table-card flat"><table>
+    <thead><tr><th>№</th><th>Domain</th><th>Action</th><th>Direction</th><th>Miqdor</th><th>Pul</th><th>Izoh</th><th>Vaqt</th></tr></thead>
+    <tbody>
+      {% for l in ledgers %}
+      <tr>
+        <td>{{ l.ledger_number }}</td>
+        <td>{{ l.get_domain_display }}</td>
+        <td>{{ l.get_action_display }}</td>
+        <td>{{ l.get_direction_display }}</td>
+        <td>{% if l.amount %}{{ l.amount }}{% else %}—{% endif %}</td>
+        <td>{% if l.money_amount %}{{ l.money_amount }} {{ l.currency }}{% else %}—{% endif %}</td>
+        <td>{{ l.note|truncatechars:120 }}</td>
+        <td>{{ l.created_at|date:'d.m.Y H:i' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endif %}
+
+{% if correction.status == 'pending' %}
+<div class="panel decision">
+  <h2>Qaror</h2>
+  <form method="post" action="{% url 'corrections:approve' correction.id %}">{% csrf_token %}{{ form.as_p }}<button class="btn success" type="submit">Tasdiqlash</button></form>
+  <form method="post" action="{% url 'corrections:reject' correction.id %}">{% csrf_token %}{{ form.as_p }}<button class="btn danger" type="submit">Rad etish</button></form>
+</div>
+{% endif %}
+
+{% if correction.status == 'approved' and correction.requires_domain_adjustment %}
+<div class="panel decision phase8-apply">
+  <h2>Domain correction qo‘llash</h2>
+  <p class="alert warn">Bu amal approved yozuvni bevosita o‘zgartirmaydi. Faqat farq alohida ledger/transaction/debt delta sifatida yoziladi.</p>
+  <form method="post" action="{% url 'corrections:apply_domain' correction.id %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn success" type="submit">Correction ledger qo‘llash</button>
+  </form>
+  <form method="post" action="{% url 'corrections:reject' correction.id %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn danger" type="submit">Rad etish</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

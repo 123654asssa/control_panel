@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head">
+  <div>
+    <h1>Xodimlar</h1>
+    <p>Telegram botga ruxsat berilgan xodimlar, web kirish holati va rollar.</p>
+  </div>
+  <div class="cp-actions">
+    <a class="cp-btn" href="{% url 'bot_button_matrix' %}">Bot buttonlari</a>
+    <a class="cp-btn cp-btn-primary" href="{% url 'employee_create' %}">+ Xodim qo‘shish</a>
+  </div>
+</div>
+
+<div class="cp-grid cp-grid-4">
+  <div class="cp-card"><small>Jami xodim</small><strong>{{ stats.total }}</strong></div>
+  <div class="cp-card"><small>Bot ruxsatli</small><strong>{{ stats.bot_allowed }}</strong></div>
+  <div class="cp-card"><small>Web ruxsatli</small><strong>{{ stats.web_allowed }}</strong></div>
+  <div class="cp-card"><small>Bloklangan</small><strong>{{ stats.blocked }}</strong></div>
+</div>
+
+<div class="cp-card cp-table-card">
+  <table class="cp-table">
+    <thead><tr><th>Ism</th><th>Rol</th><th>Telefon</th><th>Telegram</th><th>Til</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      {% with e=row.employee tg=row.telegram %}
+      <tr>
+        <td><a href="{% url 'employee_detail' e.id %}"><strong>{{ e.full_name }}</strong></a><br><small>{{ e.position|default:'Lavozim kiritilmagan' }}</small></td>
+        <td>{{ e.role.name_uz|default:'Rol yo‘q' }}</td>
+        <td>{{ e.phone|default:'—' }}</td>
+        <td>
+          {% if tg %}
+            <span class="cp-badge cp-badge-ok">{{ tg.telegram_id }}</span>
+          {% else %}
+            <span class="cp-badge cp-badge-warn">ID yo‘q</span>
+          {% endif %}
+        </td>
+        <td>{{ e.language }}</td>
+        <td><span class="cp-badge">{{ e.status }}</span></td>
+        <td><a class="cp-link" href="{% url 'employee_detail' e.id %}">Ko‘rish</a></td>
+      </tr>
+      {% endwith %}
+    {% empty %}
+      <tr><td colspan="7">Hali xodim qo‘shilmagan.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Kirish · Control Panel{% endblock %}
+{% block content %}
+<div class="login-shell">
+  <div class="login-visual">
+    <div class="cp-brand big">
+      <span class="cp-brand-mark">CP</span>
+      <div><b>Control Panel</b><small>Factory ERP</small></div>
+    </div>
+    <h1>Zavod nazorati uchun premium ichki boshqaruv paneli</h1>
+    <p>Xomashyo, ombor, pul, savdo, nasiya va xodimlar mas’uliyati bitta xavfsiz tizimda.</p>
+    <div class="login-kpis">
+      <div><strong>24/7</strong><span>monitoring</span></div>
+      <div><strong>Audit</strong><span>har bir amal</span></div>
+      <div><strong>2 til</strong><span>uz / ru</span></div>
+    </div>
+  </div>
+  <div class="login-card security-login-card">
+    <div class="grain-orb"></div>
+    <span class="cp-eyebrow">Secure access</span>
+    <h2>Tizimga kirish</h2>
+    <p class="login-muted">Ruxsatli foydalanuvchilar uchun web panel.</p>
+    {% if request.GET.timeout %}<div class="security-alert">Sessiya muddati tugadi. Qayta kiring.</div>{% endif %}
+    <form method="post" class="login-form">{% csrf_token %}
+      {{ form.non_field_errors }}
+      <label>Login</label>{{ form.username }}
+      <label>Parol</label>{{ form.password }}
+      <button type="submit">Tizimga kirish</button>
+    </form>
+    <small>Ruxsatsiz kirish urinishlari security log va audit logga yoziladi.</small>
+  </div>
+</div>
+{% endblock %}

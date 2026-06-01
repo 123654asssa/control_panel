@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="dq-wrap">
+  <div class="dq-head">
+    <div>
+      <p class="dq-kicker">Control Panel</p>
+      <h1>Data Quality Smart Core</h1>
+      <p>Mahsulot, hamkor, narx, miqdor va aliaslar dubl bo‘lib ketmasligi uchun aqlli nazorat markazi.</p>
+    </div>
+    <div class="dq-actions">
+      <a href="{% url 'data_quality_duplicates' %}">Dubl tekshiruvlar</a>
+      <a href="{% url 'data_quality_warnings' %}">Ogohlantirishlar</a>
+      <a href="{% url 'data_quality_rules' %}">Qoidalar</a>
+    </div>
+  </div>
+
+  <div class="dq-grid">
+    <div class="dq-card"><span>Kutilayotgan dubl</span><strong>{{ pending_duplicates }}</strong><small>Mahsulot/hamkor</small></div>
+    <div class="dq-card"><span>Ochiq ogohlantirish</span><strong>{{ open_warnings }}</strong><small>Narx, miqdor, dubl</small></div>
+    <div class="dq-card"><span>Aktiv qoidalar</span><strong>{{ rules_count }}</strong><small>Smart validation</small></div>
+  </div>
+
+  <div class="dq-panel">
+    <h2>Tezkor nom tekshiruvi</h2>
+    <form method="post" class="dq-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Tekshirish</button>
+    </form>
+    {% if normalized_preview %}<p class="dq-note">Normalizatsiya: <code>{{ normalized_preview }}</code></p>{% endif %}
+    {% if check_result is not None %}
+      <div class="dq-result">
+        <h3>O‘xshash topilmalar</h3>
+        {% if check_result %}
+          <table class="dq-table"><thead><tr><th>Model</th><th>Nomi</th><th>Score</th></tr></thead><tbody>
+          {% for row in check_result %}<tr><td>{{ row.model }}</td><td>{{ row.name }}</td><td>{{ row.score }}</td></tr>{% endfor %}
+          </tbody></table>
+        {% else %}
+          <p>O‘xshash topilmadi. Yangi nom taklif qilinishi mumkin, baribir admin tasdig‘i kerak.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="dq-two">
+    <div class="dq-panel">
+      <h2>So‘nggi dubl nomzodlar</h2>
+      <table class="dq-table"><thead><tr><th>Turi</th><th>Nom</th><th>Mavjud</th><th>Status</th></tr></thead><tbody>
+      {% for item in recent_duplicates %}<tr><td>{{ item.entity_type }}</td><td><a href="{% url 'data_quality_duplicate_detail' item.id %}">{{ item.candidate_name }}</a></td><td>{{ item.existing_name }}</td><td>{{ item.status }}</td></tr>{% empty %}<tr><td colspan="4">Hali yo‘q.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+    <div class="dq-panel">
+      <h2>So‘nggi ogohlantirishlar</h2>
+      <table class="dq-table"><thead><tr><th>Daraja</th><th>Sarlavha</th><th>Status</th></tr></thead><tbody>
+      {% for item in recent_warnings %}<tr><td>{{ item.severity }}</td><td><a href="{% url 'data_quality_warning_detail' item.id %}">{{ item.title }}</a></td><td>{{ item.status }}</td></tr>{% empty %}<tr><td colspan="3">Hali yo‘q.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+</div>
+{% endblock %}

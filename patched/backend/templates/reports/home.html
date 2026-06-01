@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="page-head">
+  <div><h1>Hisobotlar markazi</h1><p>{{ period.label }} bo‘yicha tezkor rahbar nazorati.</p></div>
+  <a class="btn" href="/reports/export/">Export joblar</a>
+</section>
+{% include 'reports/_period_form.html' %}
+
+<div class="report-grid">
+  <div class="metric"><span>Xomashyo kirim</span><b>{{ metrics.stock_in_qty }}</b></div>
+  <div class="metric"><span>Xomashyo chiqim</span><b>{{ metrics.stock_out_qty }}</b></div>
+  <div class="metric"><span>Savdo jami</span><b>{{ metrics.sales_amount }}</b></div>
+  <div class="metric"><span>Pul kirim</span><b>{{ metrics.money_in }}</b></div>
+  <div class="metric"><span>Pul chiqim</span><b>{{ metrics.money_out }}</b></div>
+  <div class="metric danger"><span>Tasdiq kutilmoqda</span><b>{{ metrics.pending_approvals }}</b></div>
+</div>
+
+<form class="export-panel" method="post" action="/reports/export/create/?period={{ period.key }}&start={{ period.start_date|date:'Y-m-d' }}&end={{ period.end_date|date:'Y-m-d' }}">
+  {% csrf_token %}
+  <b>Hisobot tayyorlash</b>
+  <select name="report_type"><option value="general">Umumiy</option><option value="employees">Xodimlar</option><option value="warehouse">Ombor</option><option value="finance">Pul</option><option value="debts">Qarzlar</option></select>
+  <select name="format"><option value="xlsx">Excel</option><option value="pdf">PDF</option></select>
+  <label><input type="checkbox" name="process_now" value="1"> hozir tayyorlash</label>
+  <button type="submit">Navbatga qo‘yish</button>
+</form>
+
+<div class="cards-2">
+  <div class="panel"><h3>Xodimlar mas’uliyati</h3>{% include 'reports/partials_employee_table.html' %}</div>
+  <div class="panel"><h3>Ombor qoldig‘i</h3>{% include 'reports/partials_warehouse_table.html' %}</div>
+</div>
+{% endblock %}

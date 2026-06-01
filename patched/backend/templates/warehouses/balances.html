@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head"><div><h1>Ombor qoldiqlari</h1><p>Qoldiq faqat tasdiqlangan ledger harakatlari bo‘yicha hisoblanadi.</p></div></div>
+<div class="cp-table-wrap"><table class="cp-table"><thead><tr><th>Ombor</th><th>Mahsulot</th><th>Qoldiq</th><th>Birlik</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ r.warehouse }}</td><td>{{ r.product }}</td><td><strong>{{ r.quantity }}</strong></td><td>{{ r.unit }}</td></tr>{% empty %}<tr><td colspan="4">Hozircha qoldiq yo‘q.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

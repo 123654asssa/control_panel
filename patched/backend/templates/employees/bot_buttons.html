@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head">
+  <div><h1>Bot buttonlari</h1><p>Har bir rol botda faqat o‘z vazifasiga mos tugmalarni ko‘radi.</p></div>
+</div>
+{% for role, buttons in grouped %}
+  <div class="cp-card cp-role-card">
+    <h3>{{ role.name_uz }} <small>{{ role.code }}</small></h3>
+    {% if buttons %}
+      <div class="cp-chip-wrap">
+      {% for b in buttons %}
+        <span class="cp-chip {% if not b.is_active %}cp-chip-off{% endif %}">{{ b.title_uz }} <small>{{ b.code }}</small></span>
+      {% endfor %}
+      </div>
+    {% else %}
+      <p class="cp-muted">Bu rolga button biriktirilmagan.</p>
+    {% endif %}
+  </div>
+{% empty %}
+  <div class="cp-card">Rollar topilmadi. <code>python manage.py seed_phase2</code> ni ishga tushiring.</div>
+{% endfor %}
+{% endblock %}

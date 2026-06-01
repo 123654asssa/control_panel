@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head"><div><h1>Ombor ledger</h1><p>Ombor qoldig‘ining ishonchli manbasi: har bir kirim/chiqim alohida yoziladi.</p></div></div>
+<div class="cp-table-wrap"><table class="cp-table"><thead><tr><th>Vaqt</th><th>Ombor</th><th>Mahsulot</th><th>Yo‘nalish</th><th>Turi</th><th>Miqdor</th><th>Manba</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ r.created_at|date:'Y-m-d H:i' }}</td><td>{{ r.warehouse }}</td><td>{{ r.product }}</td><td>{{ r.direction }}</td><td>{{ r.operation_type }}</td><td>{{ r.base_quantity }} {{ r.base_unit }}</td><td>{{ r.source_type }} #{{ r.source_id }}</td></tr>{% empty %}<tr><td colspan="7">Ledger bo‘sh.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

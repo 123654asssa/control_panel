@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head"><div><h1>Xomashyo chiqimlari</h1><p>Chiqim tasdiqlanganda qoldiq yetarliligi tekshiriladi.</p></div><a class="cp-btn cp-btn-primary" href="{% url 'stock_output_create' %}">+ Chiqim kiritish</a></div>
+<div class="cp-table-wrap"><table class="cp-table"><thead><tr><th>Raqam</th><th>Mahsulot</th><th>Ombor</th><th>Miqdor</th><th>Turi</th><th>Qabul qiluvchi</th><th>Status</th><th></th></tr></thead><tbody>{% for o in outputs %}<tr><td>{{ o.output_number|default:'—' }}</td><td>{{ o.product }}</td><td>{{ o.warehouse }}</td><td>{{ o.base_quantity }} {{ o.base_unit }}</td><td>{{ o.get_output_type_display }}</td><td>{{ o.receiver_name|default:'—' }}</td><td><span class="cp-badge">{{ o.status }}</span></td><td><a href="{% url 'stock_output_detail' o.pk %}">Ko‘rish</a></td></tr>{% empty %}<tr><td colspan="8">Chiqim yo‘q.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

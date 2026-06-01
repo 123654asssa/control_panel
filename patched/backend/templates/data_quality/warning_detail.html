@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dq-wrap"><div class="dq-head"><div><h1>{{ item.title }}</h1><p>{{ item.message }}</p></div><a href="{% url 'data_quality_warnings' %}">Ro‘yxatga qaytish</a></div>
+<div class="dq-panel"><dl class="dq-dl"><dt>Daraja</dt><dd>{{ item.severity }}</dd><dt>Kod</dt><dd>{{ item.code }}</dd><dt>Entity</dt><dd>{{ item.entity_type }} #{{ item.entity_id|default:'-' }}</dd><dt>Qiymat</dt><dd>{{ item.new_value }}</dd></dl>
+<form method="post" class="dq-form">{% csrf_token %}{{ form.as_p }}<button type="submit">Saqlash</button></form></div></div>
+{% endblock %}

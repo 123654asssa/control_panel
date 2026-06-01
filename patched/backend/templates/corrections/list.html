@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Tuzatish so‘rovlari</h1>
+    <p>Approved yozuvlar buzilmaydi; miqdor, pul va qarz farqlari Phase 8 correction ledger orqali yuradi.</p>
+  </div>
+  <a class="btn" href="{% url 'corrections:create' %}">Yangi so‘rov</a>
+</div>
+<div class="cards phase8-cards">
+  <div class="card"><b>Pending</b><strong>{{ pending_count }}</strong></div>
+  <div class="card"><b>Domain adjustment kutmoqda</b><strong>{{ domain_count }}</strong></div>
+  <div class="card"><b>Qo‘llangan correction</b><strong>{{ applied_count }}</strong></div>
+  <div class="card"><b>Ledger izlari</b><strong>{{ ledger_count }}</strong></div>
+</div>
+<div class="quick-tabs">
+  <a class="btn ghost" href="?status=pending">Pending</a>
+  <a class="btn ghost" href="?status=approved">Domain kutmoqda</a>
+  <a class="btn ghost" href="?status=applied">Qo‘llangan</a>
+  <a class="btn ghost" href="?status=">Hammasi</a>
+</div>
+<div class="table-card">
+<table>
+  <thead><tr><th>№</th><th>Target</th><th>Sabab</th><th>Status</th><th>Domain</th><th>Ledger</th><th>Vaqt</th></tr></thead>
+  <tbody>
+  {% for c in corrections %}
+  <tr>
+    <td><a href="{% url 'corrections:detail' c.id %}">{{ c.request_number }}</a></td>
+    <td>{{ c.get_target_entity_type_display }} #{{ c.target_entity_id }}</td>
+    <td>{{ c.reason|truncatechars:90 }}</td>
+    <td><span class="badge {{ c.status }}">{{ c.get_status_display }}</span></td>
+    <td>{% if c.requires_domain_adjustment %}<span class="badge danger">Kerak</span>{% else %}—{% endif %}</td>
+    <td>{{ c.ledgers.count }}</td>
+    <td>{{ c.created_at|date:'d.m.Y H:i' }}</td>
+  </tr>
+  {% empty %}<tr><td colspan="7">Yozuv topilmadi.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

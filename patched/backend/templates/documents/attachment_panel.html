@@ -1,0 +1,42 @@
+<div class="cp-card cp-attachment-panel">
+  <div class="cp-section-head">
+    <div>
+      <h2>Hujjatlar / rasmlar</h2>
+      <p>Chek, nakladnoy, yuk rasmi yoki PDF hujjatlarni shu yerga biriktiring.</p>
+    </div>
+    {% if entry and entry.is_high_value %}<span class="cp-badge cp-badge-danger">Katta summa — hujjat majburiy</span>{% endif %}
+  </div>
+
+  {% if attachments %}
+  <div class="cp-files-grid">
+    {% for att in attachments %}
+      <div class="cp-file-card">
+        <div>
+          <b>{{ att.get_document_type_display }}</b>
+          <small>{{ att.filename }} · {{ att.size_mb }} MB · {{ att.created_at|date:'d.m.Y H:i' }}</small>
+          {% if att.note %}<p>{{ att.note }}</p>{% endif %}
+        </div>
+        <div class="cp-actions cp-actions-wrap">
+          <a class="cp-btn" href="{% url 'document_download' att.pk %}" target="_blank">Ochish</a>
+          <form method="post" action="{% url 'document_delete' att.pk %}" onsubmit="return confirm('Fayl o‘chirilsinmi? Audit tarixi saqlanadi.');">
+            {% csrf_token %}<button class="cp-btn cp-btn-danger">O‘chirish</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="cp-empty-note">Hali hujjat biriktirilmagan.</div>
+  {% endif %}
+
+  <form class="cp-upload-form" method="post" enctype="multipart/form-data" action="{% url 'document_upload' entity_type entity_id %}">
+    {% csrf_token %}
+    <div class="cp-upload-grid">
+      <div>{{ attachment_form.document_type.label_tag }}{{ attachment_form.document_type }}</div>
+      <div>{{ attachment_form.file.label_tag }}{{ attachment_form.file }}</div>
+      <div class="cp-upload-note">{{ attachment_form.note.label_tag }}{{ attachment_form.note }}</div>
+    </div>
+    <button class="cp-btn cp-btn-primary">Hujjat biriktirish</button>
+    <small class="cp-form-hint">Ruxsat etilgan formatlar: JPG, PNG, WEBP, PDF. Maksimal hajm: 15 MB.</small>
+  </form>
+</div>

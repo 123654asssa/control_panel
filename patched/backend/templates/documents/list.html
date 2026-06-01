@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head"><div><h1>Hujjatlar arxivi</h1><p>Web orqali biriktirilgan chek, nakladnoy, yuk rasmi va PDF hujjatlar.</p></div></div>
+<form class="cp-filter"><select name="entity_type"><option value="">Barchasi</option><option value="stock_entry" {% if entity_type == 'stock_entry' %}selected{% endif %}>Xomashyo kirim</option><option value="stock_output" {% if entity_type == 'stock_output' %}selected{% endif %}>Xomashyo chiqim</option></select><button>Filter</button></form>
+<div class="cp-table-wrap"><table class="cp-table"><thead><tr><th>Fayl</th><th>Turi</th><th>Bog‘langan joy</th><th>Hajm</th><th>Yuklagan</th><th>Sana</th><th></th></tr></thead><tbody>{% for att in attachments %}<tr><td><b>{{ att.filename }}</b><br><small>{{ att.note|default:'—' }}</small></td><td>{{ att.get_document_type_display }}</td><td>{{ att.get_entity_type_display }} #{{ att.entity_id }}</td><td>{{ att.size_mb }} MB</td><td>{{ att.uploaded_by|default:'—' }}</td><td>{{ att.created_at|date:'d.m.Y H:i' }}</td><td><a class="cp-btn" href="{% url 'document_download' att.pk %}" target="_blank">Ochish</a></td></tr>{% empty %}<tr><td colspan="7">Hujjatlar topilmadi.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

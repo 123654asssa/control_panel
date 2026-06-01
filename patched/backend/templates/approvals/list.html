@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Tasdiqlashlar markazi</h1>
+    <p>Pending operatsiyalar bitta joyda: xomashyo, savdo, pul, qarz va tuzatishlar.</p>
+  </div>
+  <div class="actions"><a class="btn" href="?status=pending">Pending: {{ pending_count }}</a><a class="btn danger" href="?status=pending&entity_type=">Katta summa: {{ high_value_count }}</a></div>
+</div>
+<form class="filter-bar" method="get">
+  <select name="status"><option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending</option><option value="approved" {% if status == 'approved' %}selected{% endif %}>Approved</option><option value="rejected" {% if status == 'rejected' %}selected{% endif %}>Rejected</option><option value="" {% if not status %}selected{% endif %}>Hammasi</option></select>
+  <select name="entity_type"><option value="">Barcha turlar</option><option value="stock_entry">Xomashyo kirim</option><option value="stock_output">Xomashyo chiqim</option><option value="sale">Savdo</option><option value="money_transaction">Pul</option><option value="debt_payment">Qarz to‘lovi</option><option value="correction_request">Tuzatish</option></select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<div class="table-card">
+<table>
+<thead><tr><th>№</th><th>Turi</th><th>Ma’lumot</th><th>Xodim</th><th>Summa</th><th>Status</th><th>Vaqt</th></tr></thead>
+<tbody>
+{% for a in approvals %}
+<tr>
+  <td><a href="{% url 'approvals:detail' a.id %}">{{ a.approval_number }}</a></td>
+  <td>{{ a.get_entity_type_display }}</td>
+  <td>{{ a.title }} {% if a.is_high_value %}<span class="badge danger">Katta summa</span>{% endif %}</td>
+  <td>{{ a.requested_by_employee|default:'—' }}</td>
+  <td>{% if a.amount %}{{ a.amount }} {{ a.currency }}{% else %}—{% endif %}</td>
+  <td><span class="badge {{ a.status }}">{{ a.get_status_display }}</span></td>
+  <td>{{ a.created_at|date:'d.m.Y H:i' }}</td>
+</tr>
+{% empty %}<tr><td colspan="7">Yozuv topilmadi.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}
