@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}403 — Ruxsat yo'q · Control Panel{% endblock %}
+{% block topbar_title %}Ruxsat yo'q{% endblock %}
+{% block content %}
+<div class="cp-error-page">
+  <div class="cp-error-code">403</div>
+  <div class="cp-error-icon">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+  </div>
+  <h1 class="cp-error-title">Ruxsat yo'q</h1>
+  <p class="cp-error-desc">Bu sahifaga kirish uchun sizda yetarli ruxsat mavjud emas. Agar xatolik deb hisoblasangiz, administrator bilan bog'laning.</p>
+  <div class="cp-error-actions">
+    <a class="cp-btn cp-btn-primary" href="/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Bosh sahifa
+    </a>
+    <a class="cp-btn" href="javascript:history.back()">← Orqaga</a>
+  </div>
+</div>
+{% endblock %}

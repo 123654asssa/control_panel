@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head"><div><h1>{{ title }}</h1><p>Xodim roli va bot/web ruxsatlarini ehtiyotkorlik bilan belgilang.</p></div></div>
+<div class="cp-card cp-form-card">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="cp-actions"><a class="cp-btn" href="{% url 'employee_list' %}">Bekor qilish</a><button class="cp-btn cp-btn-primary" type="submit">Saqlash</button></div>
+  </form>
+</div>
+{% endblock %}

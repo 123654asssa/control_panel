@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}500 — Server xatosi · Control Panel{% endblock %}
+{% block topbar_title %}Server xatosi{% endblock %}
+{% block content %}
+<div class="cp-error-page">
+  <div class="cp-error-code">500</div>
+  <div class="cp-error-icon">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+  </div>
+  <h1 class="cp-error-title">Server xatosi</h1>
+  <p class="cp-error-desc">Ichki server xatosi yuz berdi. Xato avtomatik ravishda logga yozildi. Iltimos, bir oz kutib qayta urinib ko'ring.</p>
+  <div class="cp-error-actions">
+    <a class="cp-btn cp-btn-primary" href="/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Bosh sahifa
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · Control Panel{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+{# ── Page header ─────────────────────────────────────────────── #}
+<div class="cp-page-header">
+  <div>
+    <h1 class="cp-page-title">Bosh sahifa</h1>
+    <p class="cp-page-sub">Xomashyo · Ombor · Savdo · Moliya · Tasdiqlashlar</p>
+  </div>
+  <div class="cp-actions">
+    {% if period %}
+      <form method="get" class="cp-period-form">
+        <select name="period" onchange="this.form.submit()" class="cp-select">
+          <option value="today"    {% if period.key == 'today'     %}selected{% endif %}>Bugun</option>
+          <option value="yesterday"{% if period.key == 'yesterday' %}selected{% endif %}>Kecha</option>
+          <option value="week"     {% if period.key == 'week'      %}selected{% endif %}>Shu hafta</option>
+          <option value="month"    {% if period.key == 'month'     %}selected{% endif %}>Shu oy</option>
+          <option value="quarter"  {% if period.key == 'quarter'   %}selected{% endif %}>Shu chorak</option>
+          <option value="year"     {% if period.key == 'year'      %}selected{% endif %}>Shu yil</option>
+          <option value="custom"   {% if period.key == 'custom'    %}selected{% endif %}>Boshqa davr</option>
+        </select>
+        {% if period.key == 'custom' %}
+          <input type="date" name="start" value="{{ period.start_date|date:'Y-m-d' }}" class="cp-input">
+          <input type="date" name="end"   value="{{ period.end_date|date:'Y-m-d' }}"   class="cp-input">
+          <button type="submit" class="cp-btn cp-btn-primary">Qo'llash</button>
+        {% endif %}
+      </form>
+    {% endif %}
+    <a class="cp-btn cp-btn-primary" href="/reports/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Hisobotlar
+    </a>
+    <a class="cp-btn" href="/approvals/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Tasdiqlashlar
+    </a>
+  </div>
+</div>
+
+{% if dashboard_error %}
+  <div class="cp-alert cp-alert-warning" role="alert">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    Dashboard hisoblashda xatolik. Minimal ko'rsatkichlar ko'rsatilmoqda.
+  </div>
+{% endif %}
+
+{# ── KPI Cards ────────────────────────────────────────────────── #}
+{% if metrics %}
+<div class="cp-kpi-grid">
+  <div class="cp-kpi-card">
+    <div class="cp-kpi-icon emerald">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    </div>
+    <div class="cp-kpi-body">
+      <span class="cp-kpi-label">Xomashyo kirim</span>
+      <span class="cp-kpi-value">{{ metrics.stock_in_qty|floatformat:2 }}</span>
+      <span class="cp-kpi-meta">{{ period.label|default:"Bugun" }} · kg/dona</span>
+    </div>
+  </div>
+  <div class="cp-kpi-card">
+    <div class="cp-kpi-icon blue">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="7.5 4.21 12 6.81 16.5 4.21"/><polyline points="7.5 19.79 7.5 14.6 3 12"/><polyline points="21 12 16.5 14.6 16.5 19.79"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+    </div>
+    <div class="cp-kpi-body">
+      <span class="cp-kpi-label">Xomashyo chiqim</span>
+      <span class="cp-kpi-value">{{ metrics.stock_out_qty|floatformat:2 }}</span>
+      <span class="cp-kpi-meta">Tasdiqlangan chiqimlar</span>
+    </div>
+  </div>
+  <div class="cp-kpi-card">
+    <div class="cp-kpi-icon emerald">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+    </div>
+    <div class="cp-kpi-body">
+      <span class="cp-kpi-label">Savdo jami</span>
+      <span class="cp-kpi-value">{{ metrics.sales_amount|floatformat:0 }}</span>
+      <span class="cp-kpi-meta">Naqd · qisman · nasiya</span>
+    </div>
+  </div>
+  <div class="cp-kpi-card">
+    <div class="cp-kpi-icon emerald">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    </div>
+    <div class="cp-kpi-body">
+      <span class="cp-kpi-label">Pul kirim</span>
+      <span class="cp-kpi-value">{{ metrics.money_in|floatformat:0 }}</span>
+      <span class="cp-kpi-meta">Tasdiqlangan kirimlar</span>
+    </div>
+  </div>
+  <div class="cp-kpi-card">
+    <div class="cp-kpi-icon warning">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    </div>
+    <div class="cp-kpi-body">
+      <span class="cp-kpi-label">Pul chiqim</span>
+      <span class="cp-kpi-value">{{ metrics.money_out|floatformat:0 }}</span>
+      <span class="cp-kpi-meta">Tasdiqlangan chiqimlar</span>
+    </div>
+  </div>
+  <div class="cp-kpi-card">
+    <div class="cp-kpi-icon blue">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    </div>
+    <div class="cp-kpi-body">
+      <span class="cp-kpi-label">Bizga qarz</span>
+      <span class="cp-kpi-value">{{ metrics.they_owe|floatformat:0 }}</span>
+      <span class="cp-kpi-meta">Ochiq qarzdorlik</span>
+    </div>
+  </div>
+  <div class="cp-kpi-card">
+    <div class="cp-kpi-icon warning">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    </div>
+    <div class="cp-kpi-body">
+      <span class="cp-kpi-label">Bizning qarz</span>
+      <span class="cp-kpi-value">{{ metrics.we_owe|floatformat:0 }}</span>
+      <span class="cp-kpi-meta">Yetkazib beruvchi</span>
+    </div>
+  </div>
+  <div class="cp-kpi-card {% if metrics.pending_approvals %}danger{% endif %}">
+    <div class="cp-kpi-icon danger">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </div>
+    <div class="cp-kpi-body">
+      <span class="cp-kpi-label">Tasdiq kutilmoqda</span>
+      <span class="cp-kpi-value">{{ metrics.pending_approvals|default:"0" }}</span>
+      <span class="cp-kpi-meta">Katta summa: {{ metrics.high_value_approvals|default:"0" }}</span>
+    </div>
+  </div>
+</div>
+
+{% else %}
+{# Minimal fallback when metrics fail #}
+<div class="cp-kpi-grid">
+  <div class="cp-kpi-card {% if pending_approvals %}danger{% endif %}">
+    <div class="cp-kpi-icon danger"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+    <div class="cp-kpi-body"><span class="cp-kpi-label">Tasdiq kutilmoqda</span><span class="cp-kpi-value">{{ pending_approvals|default:"0" }}</span><span class="cp-kpi-meta">Barcha modullar</span></div>
+  </div>
+  <div class="cp-kpi-card">
+    <div class="cp-kpi-icon warning"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+    <div class="cp-kpi-body"><span class="cp-kpi-label">Katta summa</span><span class="cp-kpi-value">{{ high_value_approvals|default:"0" }}</span><span class="cp-kpi-meta">Hujjat tekshirilsin</span></div>
+  </div>
+  <div class="cp-kpi-card">
+    <div class="cp-kpi-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+    <div class="cp-kpi-body"><span class="cp-kpi-label">Tuzatish so'rovlari</span><span class="cp-kpi-value">{{ pending_corrections|default:"0" }}</span><span class="cp-kpi-meta">Pending correction</span></div>
+  </div>
+</div>
+{% endif %}
+
+{# ── Two-column section: employee table + warehouse balances ─── #}
+<div class="cp-grid-2 cp-gap">
+  <div class="cp-card">
+    <div class="cp-card-header">
+      <h2 class="cp-card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Xodim mas'uliyati
+      </h2>
+      <a class="cp-link" href="/reports/employees/">Batafsil →</a>
+    </div>
+    <div class="cp-table-wrap">
+      <table class="cp-table">
+        <thead>
+          <tr>
+            <th>Xodim</th>
+            <th class="text-right">Pul oldi</th>
+            <th class="text-right">Pul berdi</th>
+            <th class="text-right">Zimmasida</th>
+            <th class="text-right">Operatsiya</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in employee_rows %}
+          <tr>
+            <td class="font-medium">{{ r.employee.full_name|default:"—" }}</td>
+            <td class="text-right cp-text-emerald">{{ r.money_in|floatformat:0 }}</td>
+            <td class="text-right cp-text-warning">{{ r.money_out|floatformat:0 }}</td>
+            <td class="text-right font-bold">{{ r.responsibility_balance|floatformat:0 }}</td>
+            <td class="text-right cp-text-muted">{{ r.operations_count }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="cp-empty-cell">
+              <div class="cp-empty-state">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <span>Ma'lumot yo'q</span>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cp-card">
+    <div class="cp-card-header">
+      <h2 class="cp-card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        Ombor qoldiqlari
+      </h2>
+      <a class="cp-link" href="/reports/warehouse/">Batafsil →</a>
+    </div>
+    <div class="cp-table-wrap">
+      <table class="cp-table">
+        <thead>
+          <tr>
+            <th>Ombor</th>
+            <th>Mahsulot</th>
+            <th class="text-right">Qoldiq</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in warehouse_rows %}
+          <tr>
+            <td class="cp-text-muted">{{ r.warehouse }}</td>
+            <td class="font-medium">{{ r.product }}</td>
+            <td class="text-right font-bold">{{ r.quantity|floatformat:3 }} <span class="cp-text-muted">{{ r.unit }}</span></td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="cp-empty-cell">
+              <div class="cp-empty-state">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                <span>Ledger ma'lumoti yo'q</span>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{# ── Pending approvals table ───────────────────────────────────── #}
+<div class="cp-card cp-mt">
+  <div class="cp-card-header">
+    <h2 class="cp-card-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Tasdiqlash kutilayotganlar
+    </h2>
+    <a class="cp-link" href="/approvals/">Hammasi →</a>
+  </div>
+  <div class="cp-table-wrap">
+    <table class="cp-table">
+      <thead>
+        <tr>
+          <th>Raqam</th>
+          <th>Turi</th>
+          <th>Sarlavha</th>
+          <th class="text-right">Summa</th>
+          <th>Status</th>
+          <th>Vaqt</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in approval_rows %}
+        <tr>
+          <td><a class="cp-link font-mono" href="/approvals/{{ a.id }}/">{{ a.approval_number }}</a></td>
+          <td class="cp-text-muted">{{ a.get_entity_type_display }}</td>
+          <td>
+            {{ a.title|truncatechars:60 }}
+            {% if a.is_high_value %}<span class="cp-badge danger">Katta summa</span>{% endif %}
+          </td>
+          <td class="text-right font-medium">{% if a.amount %}{{ a.amount|floatformat:0 }} {{ a.currency }}{% else %}—{% endif %}</td>
+          <td><span class="cp-badge warning">Kutilmoqda</span></td>
+          <td class="cp-text-muted">{{ a.created_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="cp-empty-cell">
+            <div class="cp-empty-state">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Tasdiqlash kutilayotgan yozuv yo'q</span>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

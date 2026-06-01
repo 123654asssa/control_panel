@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head"><div><h1>Chiqim tafsiloti</h1><p>{{ output.output_number|default:'Tasdiqdan keyin raqam beriladi' }}</p></div></div>
+<div class="cp-card"><div class="cp-detail-grid"><p><b>Mahsulot:</b> {{ output.product }}</p><p><b>Ombor:</b> {{ output.warehouse }}</p><p><b>Miqdor:</b> {{ output.quantity }} {{ output.unit }} / {{ output.base_quantity }} {{ output.base_unit }}</p><p><b>Turi:</b> {{ output.get_output_type_display }}</p><p><b>Qabul qiluvchi:</b> {{ output.receiver_name|default:'—' }}</p><p><b>Status:</b> {{ output.status }}</p></div><p><b>Maqsad:</b> {{ output.purpose|default:'—' }}</p><p><b>Izoh:</b> {{ output.comment|default:'—' }}</p>{% if output.status == 'pending' %}<div class="cp-actions"><form method="post" action="{% url 'stock_output_approve' output.pk %}">{% csrf_token %}<button class="cp-btn cp-btn-primary">Tasdiqlash</button></form><form method="post" action="{% url 'stock_output_reject' output.pk %}">{% csrf_token %}<input name="reason" placeholder="Rad sababi"><button class="cp-btn cp-btn-danger">Rad etish</button></form></div>{% endif %}</div>
+{% include 'documents/attachment_panel.html' %}
+{% endblock %}

@@ -1,0 +1,23 @@
+[Unit]
+Description=Control Panel — Health Check
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/control-panel/backend
+EnvironmentFile=/var/www/control-panel/backend/.env
+
+ExecStart=/var/www/control-panel/venv/bin/python manage.py phase13_run_health_check
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/www/control-panel/logs
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=control-panel-healthcheck

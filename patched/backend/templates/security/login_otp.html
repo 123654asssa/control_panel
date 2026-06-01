@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="page-head"><h1>2FA tasdiqlash</h1><p>{{ user_obj.username }} uchun qo‘shimcha xavfsizlik kodi talab qilindi.</p></section>
+<div class="security-card">
+  <form method="post">{% csrf_token %}
+    {{ form.non_field_errors }}
+    <label>{{ form.code.label }}</label>{{ form.code }}
+    <button class="btn-primary" type="submit">Tasdiqlash</button>
+  </form>
+  <p class="muted">Production holatda kod Telegram orqali yuboriladi. Bu Phase 12 boshlang‘ich 2FA modeli.</p>
+</div>
+{% endblock %}

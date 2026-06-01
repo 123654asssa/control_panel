@@ -1,0 +1,7 @@
+.phase8-cards .card strong { font-size: 28px; }
+.quick-tabs { display:flex; gap:10px; flex-wrap:wrap; margin: 12px 0 18px; }
+.table-card.flat { box-shadow:none; border:1px solid rgba(15,23,42,.08); }
+.phase8-apply { border:1px solid rgba(202,138,4,.28); background:linear-gradient(135deg,#fffaf0,#ffffff); }
+.alert.warn { background:#fffbeb; border:1px solid #f59e0b; color:#78350f; padding:12px; border-radius:14px; }
+.alert.danger { background:#fef2f2; border:1px solid #ef4444; color:#7f1d1d; padding:12px; border-radius:14px; }
+.jsonbox { white-space:pre-wrap; word-break:break-word; max-height:340px; overflow:auto; }

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head"><div><h1>Birliklar va konvertatsiya</h1><p>1 tonna = 1000 kg, 1 qop = 50 kg kabi qoidalar shu yerda yuradi.</p></div><div><a class="cp-btn cp-btn-primary" href="{% url 'catalog_unit_create' %}">+ Birlik</a> <a class="cp-btn" href="{% url 'catalog_conversion_create' %}">+ Konvertatsiya</a></div></div>
+<div class="cp-grid-2"><div class="cp-card"><h3>Birliklar</h3><table class="cp-table"><tr><th>Kod</th><th>Nomi</th><th>Belgi</th></tr>{% for u in units %}<tr><td>{{ u.code }}</td><td>{{ u.name_uz }}</td><td>{{ u.symbol }}</td></tr>{% endfor %}</table></div><div class="cp-card"><h3>Konvertatsiya</h3><table class="cp-table"><tr><th>Birlik</th><th>Asosiy</th><th>Koef.</th></tr>{% for c in conversions %}<tr><td>{{ c.from_unit }}</td><td>{{ c.to_unit }}</td><td>{{ c.multiplier }}</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

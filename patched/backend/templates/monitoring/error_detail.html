@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-monitor-wrap">
+  <div class="cp-page-head">
+    <div>
+      <p class="cp-kicker">Xatolik #{{ event.id }}</p>
+      <h1>{{ event.title }}</h1>
+      <p>{{ event.source }} · {{ event.severity }} · {{ event.status }} · {{ event.count }} marta</p>
+    </div>
+  </div>
+
+  <div class="cp-panel">
+    <h2>Asosiy ma’lumot</h2>
+    <p><b>Path:</b> {{ event.path }}</p>
+    <p><b>Method:</b> {{ event.method }}</p>
+    <p><b>IP:</b> {{ event.ip_address }}</p>
+    <p><b>Birinchi:</b> {{ event.first_seen_at|date:'d.m.Y H:i' }}</p>
+    <p><b>Oxirgi:</b> {{ event.last_seen_at|date:'d.m.Y H:i' }}</p>
+    <p><b>Xabar:</b> {{ event.message }}</p>
+  </div>
+
+  {% if can_manage and event.status == 'open' %}
+  <div class="cp-panel">
+    <h2>Holatni yopish</h2>
+    <form method="post" action="{% url 'monitoring_error_status' event.pk %}">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="cp-primary-btn" type="submit">Saqlash</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="cp-panel">
+    <h2>Traceback</h2>
+    <pre class="cp-trace">{{ event.traceback|default:'Traceback yo‘q' }}</pre>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="cp-page-head"><div><h1>Xomashyo kirimlari</h1><p>Pending kirim tasdiqlanmaguncha ombor qoldig‘iga qo‘shilmaydi.</p></div><a class="cp-btn cp-btn-primary" href="{% url 'stock_entry_create' %}">+ Kirim kiritish</a></div>
+<div class="cp-table-wrap"><table class="cp-table"><thead><tr><th>Raqam</th><th>Mahsulot</th><th>Ombor</th><th>Miqdor</th><th>Jami</th><th>To‘lov</th><th>Status</th><th></th></tr></thead><tbody>{% for e in entries %}<tr><td>{{ e.entry_number|default:'—' }}</td><td>{{ e.product }}</td><td>{{ e.warehouse }}</td><td>{{ e.base_quantity }} {{ e.base_unit }}</td><td>{{ e.total_amount }} {{ e.currency }} {% if e.is_high_value %}<span class="cp-badge cp-badge-danger">Katta summa</span>{% endif %}</td><td>{{ e.get_payment_type_display }}</td><td><span class="cp-badge">{{ e.status }}</span></td><td><a href="{% url 'stock_entry_detail' e.pk %}">Ko‘rish</a></td></tr>{% empty %}<tr><td colspan="8">Kirim yo‘q.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · Control Panel{% endblock %}
+{% block content %}
+<div class="cp-hero">
+  <div>
+    <span class="cp-eyebrow">Factory control center</span>
+    <h1>Control Panel Dashboard</h1>
+    <p>Rahbar birinchi ekranda xomashyo, ombor, savdo, nasiya, pul va tasdiqlashlarni ko‘radi.</p>
+  </div>
+  <div class="actions"><a class="btn btn-gold" href="/reports/">Hisobotlar</a><a class="btn" href="/approvals/">Tasdiqlashlar</a></div>
+</div>
+{% if period %}{% include 'reports/_period_form.html' %}{% endif %}
+{% if dashboard_error %}<div class="msg error">Dashboard hisoblashda xatolik: {{ dashboard_error }}</div>{% endif %}
+
+{% if metrics %}
+<div class="cards kpi-grid">
+  <div class="card"><b>Xomashyo kirim</b><strong>{{ metrics.stock_in_qty|floatformat:3 }}</strong><small>{{ period.label }} bo‘yicha</small></div>
+  <div class="card"><b>Xomashyo chiqim</b><strong>{{ metrics.stock_out_qty|floatformat:3 }}</strong><small>Approved chiqimlar</small></div>
+  <div class="card"><b>Savdo jami</b><strong>{{ metrics.sales_amount|floatformat:0 }}</strong><small>Naqd/qisman/nasiya</small></div>
+  <div class="card"><b>Pul kirim</b><strong>{{ metrics.money_in|floatformat:0 }}</strong><small>Tasdiqlangan kirim</small></div>
+  <div class="card"><b>Pul chiqim</b><strong>{{ metrics.money_out|floatformat:0 }}</strong><small>Tasdiqlangan chiqim</small></div>
+  <div class="card"><b>Bizga qarz</b><strong>{{ metrics.they_owe|floatformat:0 }}</strong><small>Ochiq qarzdorlik</small></div>
+  <div class="card"><b>Bizning qarz</b><strong>{{ metrics.we_owe|floatformat:0 }}</strong><small>Yetkazib beruvchi/xarid</small></div>
+  <div class="card danger"><b>Tasdiq kutilmoqda</b><strong>{{ metrics.pending_approvals }}</strong><small>Katta summa: {{ metrics.high_value_approvals }}</small></div>
+</div>
+{% else %}
+<div class="cards">
+  <div class="card"><b>Tasdiq kutilmoqda</b><strong>{{ pending_approvals|default:'—' }}</strong><small>Hamma modullar bo‘yicha</small></div>
+  <div class="card"><b>Katta summa</b><strong>{{ high_value_approvals|default:'—' }}</strong><small>Hujjat tekshirilsin</small></div>
+  <div class="card"><b>Tuzatish so‘rovlari</b><strong>{{ pending_corrections|default:'—' }}</strong><small>Pending correction</small></div>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-head"><h2>Xodim mas’uliyati</h2><a href="/reports/employees/">Batafsil</a></div>
+    <div class="table-wrap"><table><thead><tr><th>Xodim</th><th>Pul oldi</th><th>Pul berdi</th><th>Zimmasida</th><th>Operatsiya</th></tr></thead><tbody>
+    {% for r in employee_rows %}<tr><td>{{ r.employee.full_name }}</td><td>{{ r.money_in|floatformat:0 }}</td><td>{{ r.money_out|floatformat:0 }}</td><td>{{ r.responsibility_balance|floatformat:0 }}</td><td>{{ r.operations_count }}</td></tr>{% empty %}<tr><td colspan="5">Ma’lumot yo‘q</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Ombor qoldiqlari</h2><a href="/reports/warehouse/">Batafsil</a></div>
+    <div class="table-wrap"><table><thead><tr><th>Ombor</th><th>Mahsulot</th><th>Qoldiq</th></tr></thead><tbody>
+    {% for r in warehouse_rows %}<tr><td>{{ r.warehouse }}</td><td>{{ r.product }}</td><td>{{ r.quantity|floatformat:3 }} {{ r.unit }}</td></tr>{% empty %}<tr><td colspan="3">Ledger ma’lumoti yo‘q</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head"><h2>Tasdiqlash kutilayotganlar</h2><a href="/approvals/">Hammasi</a></div>
+  <div class="table-wrap"><table><thead><tr><th>Raqam</th><th>Turi</th><th>Sarlavha</th><th>Summa</th><th>Holat</th></tr></thead><tbody>
+  {% for a in approval_rows %}<tr><td>{{ a.approval_number }}</td><td>{{ a.get_entity_type_display }}</td><td>{{ a.title }}</td><td>{{ a.amount|default:'—' }}</td><td>{% if a.is_high_value %}<span class="badge danger">Katta summa</span>{% else %}<span class="badge warn">Kutilmoqda</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Tasdiqlash kutilayotgan yozuv yo‘q</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endblock %}

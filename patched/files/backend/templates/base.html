@@ -1,0 +1,72 @@
+{% load static %}
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Control Panel{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/phase5_documents.css' %}">
+  <link rel="stylesheet" href="{% static 'css/phase7.css' %}">
+  <link rel="stylesheet" href="{% static 'css/phase8_corrections.css' %}">
+  <link rel="stylesheet" href="{% static 'css/phase9_reports.css' %}">
+  <link rel="stylesheet" href="{% static 'css/phase10_reports.css' %}">
+  <link rel="stylesheet" href="{% static 'css/phase11_backups.css' %}">
+  <link rel="stylesheet" href="{% static 'css/phase12_security.css' %}">
+  <link rel="stylesheet" href="{% static 'css/phase13_monitoring.css' %}">
+  <link rel="stylesheet" href="{% static 'css/phase14_data_quality.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="cp-body{% if not request.user.is_authenticated %} cp-auth-body{% endif %}">
+{% if request.user.is_authenticated %}
+<div class="layout cp-layout">
+  <aside class="sidebar cp-sidebar" id="cpSidebar">
+    <div class="brand cp-brand">
+      <span class="brand-mark cp-brand-mark">CP</span>
+      <div><b>Control Panel</b><small>Factory ERP · Production</small></div>
+    </div>
+    <nav class="cp-nav">
+      {% for section in cp_nav_sections %}
+        <div class="cp-nav-section">
+          <div class="cp-nav-title">{{ section.title }}</div>
+          {% for item in section.items %}
+            <a href="{{ item.url }}" class="{% if request.path == item.url or request.path|slice:':12' == item.url|slice:':12' %}active{% endif %}">{{ item.label }}</a>
+          {% endfor %}
+        </div>
+      {% empty %}
+        <div class="cp-nav-section"><div class="cp-nav-title">Ruxsat yo‘q</div></div>
+      {% endfor %}
+    </nav>
+  </aside>
+  <main class="main cp-main">
+    <header class="topbar cp-topbar">
+      <button class="cp-menu-toggle" type="button" onclick="document.body.classList.toggle('cp-sidebar-open')">☰</button>
+      <div>
+        <b>{% block topbar_title %}Industrial Premium Dashboard{% endblock %}</b>
+        <span>Zavod nazorati · ombor · pul · nasiya · audit</span>
+      </div>
+      <div class="cp-userbar"><span>{{ request.user.username }}</span> · <a class="cp-logout" href="/logout/">Chiqish</a></div>
+    </header>
+    <section class="cp-content">
+{% else %}
+<main class="cp-auth-main">
+{% endif %}
+
+{% if messages %}
+  <div class="messages cp-messages{% if not request.user.is_authenticated %} cp-auth-messages{% endif %}">
+    {% for message in messages %}<div class="msg cp-msg {{ message.tags }}">{{ message }}</div>{% endfor %}
+  </div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+{% if request.user.is_authenticated %}
+    </section>
+  </main>
+</div>
+{% else %}
+</main>
+{% endif %}
+{% block extra_js %}{% endblock %}
+</body>
+</html>

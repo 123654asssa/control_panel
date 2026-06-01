@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}
+<div class="cp-page-head"><div><h1>{{ partner.name }}</h1><p>{{ partner.get_type_display }} · {{ partner.phone|default:'telefon yo‘q' }}</p></div><a class="cp-btn" href="{% url 'partner_list' %}">Ortga</a></div>
+<div class="cp-grid-2"><div class="cp-card"><h2>Ma’lumot</h2><p><b>INN:</b> {{ partner.inn|default:'—' }}</p><p><b>Manzil:</b> {{ partner.address|default:'—' }}</p><p><b>Status:</b> {{ partner.status }}</p><p>{{ partner.note }}</p></div><div class="cp-card"><h2>Qarz/savdo/pul</h2><p>Phase 6 dan boshlab bu hamkor bilan bog‘langan qarz, savdo va pul operatsiyalari alohida ro‘yxatlarda ko‘rinadi.</p></div></div>
+{% endblock %}

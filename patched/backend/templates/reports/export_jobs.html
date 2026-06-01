@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="page-head"><div><h1>Export joblar</h1><p>Excel/PDF hisobotlar fonda tayyorlanadi va shu yerda yuklab olinadi.</p></div><a class="btn" href="/reports/">Hisobotlar</a></section>
+<div class="panel">
+<table class="data-table">
+<thead><tr><th>ID</th><th>Nomi</th><th>Turi</th><th>Format</th><th>Status</th><th>Davr</th><th>Qator</th><th>Fayl</th></tr></thead>
+<tbody>
+{% for job in jobs %}
+<tr>
+  <td>#{{ job.id }}</td><td>{{ job.title }}</td><td>{{ job.report_type }}</td><td>{{ job.format }}</td><td><span class="status {{ job.status }}">{{ job.status }}</span></td><td>{{ job.period_label }}</td><td>{{ job.rows_count }}</td>
+  <td>{% if job.status == 'done' %}<a href="/reports/export/{{ job.id }}/download/">Yuklab olish</a>{% elif job.status == 'failed' %}{{ job.error_message|truncatechars:80 }}{% else %}Kutilmoqda{% endif %}</td>
+</tr>
+{% empty %}<tr><td colspan="8">Hali export job yo‘q.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

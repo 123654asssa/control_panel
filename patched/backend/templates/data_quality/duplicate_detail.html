@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dq-wrap"><div class="dq-head"><div><h1>Dubl nomzod</h1><p>{{ item.candidate_name }} → {{ item.existing_name }}</p></div><a href="{% url 'data_quality_duplicates' %}">Ro‘yxatga qaytish</a></div>
+<div class="dq-panel">
+  <dl class="dq-dl"><dt>Turi</dt><dd>{{ item.entity_type }}</dd><dt>Normal nom</dt><dd>{{ item.normalized_name }}</dd><dt>O‘xshashlik</dt><dd>{{ item.similarity_score }}</dd><dt>Sabab</dt><dd>{{ item.reason }}</dd></dl>
+  <form method="post" class="dq-form">{% csrf_token %}{{ form.as_p }}<button type="submit">Saqlash</button></form>
+</div></div>
+{% endblock %}

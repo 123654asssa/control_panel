@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="page-head security-head">
+  <div>
+    <h1>Xavfsizlik markazi</h1>
+    <p>Login, sessiya, Telegram ID va muhim xavfsizlik hodisalari nazorati.</p>
+  </div>
+  <form method="post" action="{% url 'security_2fa_generate_test' %}">{% csrf_token %}<button class="btn-secondary" type="submit">Test 2FA kod yaratish</button></form>
+</section>
+
+<div class="security-grid">
+  <div class="security-metric critical"><span>Ochiq critical</span><b>{{ overview.critical_open }}</b></div>
+  <div class="security-metric warning"><span>Ochiq warning</span><b>{{ overview.warning_open }}</b></div>
+  <div class="security-metric"><span>Noma’lum Telegram / 24 soat</span><b>{{ overview.unknown_telegram_24h }}</b></div>
+  <div class="security-metric"><span>Failed login / 24 soat</span><b>{{ overview.failed_login_24h }}</b></div>
+  <div class="security-metric"><span>Bloklangan loginlar</span><b>{{ overview.locked_users }}</b></div>
+  <div class="security-metric"><span>2FA yoqilgan</span><b>{{ overview.two_factor_enabled }}</b></div>
+</div>
+
+<div class="panel-block">
+  <h2>Security hodisalar</h2>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Vaqt</th><th>Daraja</th><th>Manba</th><th>Tur</th><th>Xabar</th><th>Status</th><th>Amal</th></tr></thead>
+    <tbody>
+      {% for e in events %}
+      <tr class="sec-row sec-{{ e.severity }}">
+        <td>{{ e.created_at|date:'d.m.Y H:i' }}</td>
+        <td>{{ e.severity }}</td>
+        <td>{{ e.source }}</td>
+        <td>{{ e.event_type }}</td>
+        <td><b>{{ e.title }}</b><br><small>{{ e.message|truncatechars:140 }}</small></td>
+        <td>{% if e.is_resolved %}Yopilgan{% else %}Ochiq{% endif %}</td>
+        <td>{% if not e.is_resolved %}<form method="post" action="{% url 'security_event_resolve' e.id %}">{% csrf_token %}<button class="mini-btn" type="submit">Yopish</button></form>{% endif %}</td>
+      </tr>
+      {% empty %}<tr><td colspan="7">Security hodisa yo‘q.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+<div class="panel-grid-2">
+  <div class="panel-block">
+    <h2>Oxirgi login urinishlari</h2>
+    <table class="data-table compact">
+      <thead><tr><th>Vaqt</th><th>Login</th><th>IP</th><th>Holat</th></tr></thead>
+      <tbody>{% for a in attempts %}<tr><td>{{ a.created_at|date:'d.m H:i' }}</td><td>{{ a.username }}</td><td>{{ a.ip_address|default:'—' }}</td><td>{% if a.was_successful %}OK{% else %}FAILED{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Hali urinish yo‘q.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <div class="panel-block">
+    <h2>2FA holati</h2>
+    <table class="data-table compact">
+      <thead><tr><th>User</th><th>Holat</th><th>Method</th><th>Lock</th></tr></thead>
+      <tbody>{% for t in two_factors %}<tr><td>{{ t.user.username }}</td><td>{% if t.is_enabled %}ON{% else %}OFF{% endif %}</td><td>{{ t.method }}</td><td>{{ t.locked_until|default:'—' }}</td></tr>{% empty %}<tr><td colspan="4">2FA yozuvi yo‘q.</td></tr>{% endfor %}</tbody>
+    </table>
+    <p class="muted">Phase 12: 2FA boshlang‘ich modeli. Majburiy 2FA production’da Telegram yuborish bilan keyingi bosqichda to‘liq ulanadi.</p>
+  </div>
+</div>
+{% endblock %}

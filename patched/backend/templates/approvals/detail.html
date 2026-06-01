@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><div><h1>{{ approval.approval_number }}</h1><p>{{ approval.title }}</p></div><a class="btn" href="{% url 'approvals:list' %}">Orqaga</a></div>
+<div class="grid two">
+  <div class="panel">
+    <h2>Approval ma’lumoti</h2>
+    <p><b>Turi:</b> {{ approval.get_entity_type_display }}</p>
+    <p><b>Status:</b> <span class="badge {{ approval.status }}">{{ approval.get_status_display }}</span></p>
+    <p><b>Xodim:</b> {{ approval.requested_by_employee|default:'—' }}</p>
+    <p><b>Summa:</b> {% if approval.amount %}{{ approval.amount }} {{ approval.currency }}{% else %}—{% endif %}</p>
+    {% if approval.is_high_value %}<p class="alert danger">Katta summa: hujjat va izoh tekshirilishi shart.</p>{% endif %}
+    <pre class="jsonbox">{{ approval.summary|pprint }}</pre>
+  </div>
+  <div class="panel">
+    <h2>Target snapshot</h2>
+    <pre class="jsonbox">{{ target_snapshot|pprint }}</pre>
+  </div>
+</div>
+{% if approval.status == 'pending' %}
+<div class="panel decision">
+  <h2>Qaror</h2>
+  <form method="post" action="{% url 'approvals:approve' approval.id %}">{% csrf_token %}{{ form.as_p }}<button class="btn success" type="submit">Tasdiqlash</button></form>
+  <form method="post" action="{% url 'approvals:reject' approval.id %}">{% csrf_token %}{{ form.as_p }}<button class="btn danger" type="submit">Rad etish</button></form>
+</div>
+{% endif %}
+<div class="actions"><a class="btn" href="{% url 'corrections:create' %}?entity_type={{ approval.entity_type }}&entity_id={{ approval.entity_id }}">Tuzatish so‘rovi ochish</a></div>
+{% endblock %}
